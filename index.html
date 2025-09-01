@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ECO_EDUCA — Aprender, Entretenimiento y Mi Hábito</title>
+  <meta name="description" content="SPA de ejemplo estilo ECOEDUCA con Aprender, Quiz y Mi Hábito en un solo archivo HTML." />
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#ffffff; --text:#0f172a; --muted:#64748b; --accent:#22c55e; --accent-2:#16a34a; --border:#e5e7eb;
+    }
+    *{ box-sizing: border-box; }
+    body{ margin:0; font: 15px/1.6 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; background:var(--bg); color:var(--text); }
+
+    /* Header */
+    header{ position:sticky; top:0; z-index:50; background:var(--card); border-bottom:1px solid var(--border); }
+    .wrap{ max-width: 1100px; margin:0 auto; padding: 14px 16px; }
+    .row{ display:flex; align-items:center; gap:12px; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:800; }
+    .logo{ width:28px; height:28px; border-radius:8px; background: radial-gradient(circle at 30% 30%, #86efac, #22c55e); }
+    .spacer{ flex:1; }
+    .btn{ border:1px solid var(--border); background:var(--card); padding: 8px 12px; border-radius:999px; cursor:pointer; font-weight:600; }
+    .btn.accent{ background: var(--accent); color:white; border-color: var(--accent); }
+    .btn:hover{ filter: brightness(0.98); }
+
+    main{ max-width:1100px; margin: 18px auto 90px; padding: 0 16px; }
+
+    h1{ font-size: clamp(26px, 3.2vw, 34px); margin: 6px 0 4px; }
+    h2{ font-size: clamp(18px, 2.4vw, 22px); margin: 0 0 4px; }
+    p.lead{ color:var(--muted); margin: 0 0 12px; }
+
+    /* Search */
+    .search{ display:flex; align-items:center; gap:10px; border:1px solid var(--border); background:var(--card); padding: 10px 12px; border-radius: 12px; }
+    .search input{ border:0; outline:0; width:100%; font-size:15px; background:transparent; }
+
+    /* Cards grid */
+    .grid{ display:grid; gap:16px; grid-template-columns: repeat(12,1fr); margin-top: 18px; }
+    .card{ grid-column: span 12; background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow: 0 6px 20px rgba(2,6,23,.05); }
+    .card .img{ height: 170px; background-size: cover; background-position:center; }
+    .card .inner{ padding: 14px; }
+    .badge{ display:inline-block; padding: 4px 10px; border-radius:999px; background: #eaf7ef; color: var(--accent-2); font-size:12px; font-weight:700; border:1px solid #d1f5de; }
+    .cta{ color: var(--accent-2); font-weight:800; display:inline-flex; align-items:center; gap:6px; cursor:pointer; text-decoration:none; }
+
+    /* Section container card */
+    .section{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; box-shadow: 0 6px 20px rgba(2,6,23,.05); }
+
+    /* View more */
+    .center{ text-align:center; margin: 16px 0; }
+
+    /* Bottom nav */
+    nav.bottom{ position: fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--border); }
+    .tabs{ display:grid; grid-template-columns: repeat(3,1fr); max-width: 700px; margin:0 auto; }
+    .tab{ padding: 10px 8px; text-align:center; color: var(--muted); cursor:pointer; }
+    .tab.active{ color: var(--accent-2); font-weight:800; border-top: 3px solid var(--accent); }
+
+    /* Screens */
+    .screen{ display:none; }
+    .screen.active{ display:block; }
+
+    /* Detail page */
+    .back{ display:inline-flex; align-items:center; gap:6px; color: var(--muted); cursor:pointer; margin-bottom:8px; }
+
+    /* Quiz */
+    .quiz-card{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow: 0 6px 20px rgba(2,6,23,.05); }
+    .opt{ border:1px solid var(--border); border-radius:12px; padding: 10px 12px; margin: 10px 0; cursor:pointer; background:#fff; }
+    .opt.selected{ outline:2px solid var(--accent); background: #f0fff4; }
+    .progress{ font-size:12px; color:var(--muted); display:inline-block; background:#ecfdf5; border:1px solid #a7f3d0; padding: 4px 10px; border-radius:999px; }
+    .quiz-actions{ display:flex; justify-content: space-between; margin-top: 10px; }
+
+    /* Habit */
+    .two-col{ display:grid; gap:16px; grid-template-columns: 1.2fr .8fr; }
+    @media (max-width: 900px){ .two-col{ grid-template-columns: 1fr; } }
+    .list{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    .task{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding: 10px 12px; border:1px solid var(--border); border-radius:10px; margin: 10px 0; }
+    .task.done{ background: #ecfdf5; }
+    .mini{ font-size:12px; color:var(--muted); }
+
+    .meter{ background:#ecfeff; height:10px; border-radius:999px; overflow:hidden; border:1px solid #bae6fd; }
+    .fill{ height:100%; width:0; background: linear-gradient(90deg, var(--accent), #34d399); }
+
+    /* Donut */
+    .donut{ width:160px; height:160px; display:grid; place-items:center; }
+    .donut svg{ transform: rotate(-90deg); }
+
+    /* Modal */
+    dialog{ border:1px solid var(--border); background:var(--card); color:var(--text); padding:0; border-radius:16px; width:min(520px, 92vw); box-shadow: 0 20px 40px rgba(2,6,23,.2); }
+    dialog .head{ padding: 14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+    dialog .body{ padding: 16px; }
+
+/* ===== PREMIUM STYLE ===== */
+.premium {
+  background-color: #001f3f; /* azul oscuro */
+  color: #FFD700; /* dorado */
+  border-radius: 15px;
+  padding: 20px;
+}
+
+.premium h1 {
+  color: #FFD700;
+  text-shadow: 0px 0px 8px #FFD700;
+}
+
+.premium-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.premium-btn {
+  background: #012b52;
+  color: #FFD700;
+  border: 2px solid #FFD700;
+  border-radius: 12px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.premium-btn:hover {
+  background: #FFD700;
+  color: #001f3f;
+  transform: scale(1.05);
+}
+
+.premium-content .section {
+  background: #012b52;
+  border: 2px solid #FFD700;
+  border-radius: 15px;
+  padding: 20px;
+  margin-top: 20px;
+  box-shadow: 0px 0px 15px rgba(255,215,0,0.6);
+  animation: fadeIn 0.6s ease-in-out;
+}
+
+.premium-content h2 {
+  color: #FFD700;
+}
+
+.premium-content img {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(15px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+/* Layout Premium */
+.premium-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+@media(max-width: 900px){
+  .premium-layout { grid-template-columns: 1fr; }
+}
+
+/* Sidebar */
+.premium-sidebar {
+  background: rgba(255,255,255,0.05);
+  border-left: 2px solid #FFD700;
+  border-radius: 12px;
+  padding: 16px;
+}
+.premium-sidebar h3 {
+  text-align: center;
+  margin-bottom: 12px;
+  text-shadow: 0 0 6px #FFD700;
+}
+.sidebar-card {
+  background:#012b52;
+  border:1px solid #FFD700;
+  border-radius:10px;
+  margin-bottom:12px;
+  padding:8px;
+  box-shadow: 0 0 10px rgba(255,215,0,0.4);
+  animation: fadeIn 0.6s ease-in-out;
+}
+.sidebar-card img {
+  width:100%;
+  border-radius:8px;
+  margin-bottom:8px;
+}
+
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <div class="brand"><div class="logo" aria-hidden></div><span>ECOEDUCA</span></div>
+      <div class="spacer"></div>
+      <button class="btn" id="btnProfile">👤 Mi perfil</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ********* SCREEN: LEARN (Principal) ********* -->
+    <section id="screen-learn" class="screen active">
+      <div class="wrap">
+        <h1>Aprender</h1>
+        <p class="lead">Explora temas ambientales y aprende cómo puedes contribuir al planeta.</p>
+
+        <div class="search" aria-label="buscar temas">
+          <span>🔎</span>
+          <input id="searchInput" type="text" placeholder="" />
+        </div>
+
+        <div id="cardsGrid" class="grid"></div>
+
+        <div class="center">
+          <button id="btnMore" class="btn">Ver más temas ⌄</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ********* SCREEN: DETAIL ********* -->
+    <section id="screen-detail" class="screen">
+      <div class="wrap">
+        <div class="back" id="backToLearn">← Volver</div>
+        <div class="section" id="detailContainer">
+          <!-- Rellenado por JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ********* SCREEN: ENTERTAINMENT (Quiz) ********* -->
+    <section id="screen-ent" class="screen">
+      <div class="wrap">
+        <h1>Entretenimiento</h1>
+        <p class="lead">Pon a prueba tus conocimientos sobre el medio ambiente.</p>
+
+        <div class="quiz-card">
+          <div class="row" style="justify-content:space-between; align-items:center;">
+            <h2 id="quizTitle" style="margin:0">Cuestionario ecológico</h2>
+            <span class="progress" id="quizProgress">Pregunta 1/5</span>
+          </div>
+
+          <p id="quizQuestion" style="font-weight:700; margin-top:8px"></p>
+          <div id="quizOptions"></div>
+
+          <div class="quiz-actions">
+            <button class="btn" id="btnPrev">⟵ Anterior</button>
+            <button class="btn accent" id="btnNext">Siguiente ⟶</button>
+          </div>
+        </div>
+
+        <div class="section" style="margin-top:14px">
+          <h3>Otros cuestionarios disponibles</h3>
+          <div class="row" style="gap:12px; flex-wrap:wrap;">
+            <div class="section" style="border-style:dashed; padding:10px 12px;">Conservación del agua · 10 preguntas · Nivel Básico</div>
+            <div class="section" style="border-style:dashed; padding:10px 12px;">Biodiversidad · 15 preguntas · Nivel Intermedio</div>
+          </div>
+          <div class="center" style="margin-top:12px"><button class="btn accent" id="btnEnvNews">Ver noticias ambientales</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ********* SCREEN: HABIT ********* -->
+    <section id="screen-habit" class="screen">
+      <div class="wrap">
+        <h1>Mi Hábito</h1>
+        <p class="lead">Registra tus prácticas sostenibles y sigue tu progreso.</p>
+
+        <div class="two-col">
+          <div class="list">
+            <div class="row" style="justify-content:space-between; align-items:center;">
+              <h2 style="margin:0">Mis hábitos diarios</h2>
+              <div class="mini" id="habitDate"></div>
+            </div>
+            <div id="habitList"></div>
+            <div class="row" style="justify-content:space-between; margin-top:12px;">
+              <button class="btn" id="btnAddHabit">➕ Añadir nuevo hábito</button>
+              <button class="btn accent" id="btnSaveHabit">Guardar progreso</button>
+            </div>
+          </div>
+
+          <div class="list">
+            <h2 style="margin:0 0 10px">Mi Progreso</h2>
+            <div class="row" style="gap:16px; align-items:center;">
+              <div class="donut">
+                <svg width="160" height="160" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" stroke="#e5f9ee" stroke-width="14" fill="none" />
+                  <circle id="donutFill" cx="60" cy="60" r="50" stroke="#22c55e" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="0 999" />
+                </svg>
+                <div style="position:absolute; text-align:center;">
+                  <div id="donutPct" style="font-size:26px; font-weight:900;">0%</div>
+                  <div class="mini">Esta semana</div>
+                </div>
+              </div>
+              <div style="flex:1;">
+                <div class="mini">Esta semana</div>
+                <div class="meter"><div id="barWeek" class="fill"></div></div>
+                <div class="mini" id="txtWeek"></div>
+                <div style="height:10px"></div>
+                <div class="mini">Este mes</div>
+                <div class="meter"><div id="barMonth" class="fill" style="width:60%"></div></div>
+                <div class="mini">68/120 puntos</div>
+              </div>
+            </div>
+
+            <div style="height:14px"></div>
+            <h2 style="margin:0 0 10px">Logros</h2>
+            <div class="row" style="gap:8px; flex-wrap:wrap;">
+              <span class="badge">🌱 Principiante</span>
+              <span class="badge">♻️ Reciclador</span>
+              <span class="badge" style="opacity:.4">⚡ Energía</span>
+              <span class="badge" style="opacity:.4">💧 Agua</span>
+              <span class="badge" style="opacity:.4">🍎 Alimentación</span>
+              <span class="badge" style="opacity:.4">👥 Comunidad</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+<!-- ********* SCREEN: PREMIUM ********* -->
+<section id="screen-premium" class="screen">
+  <div class="wrap premium">
+    <h1>🌟 Contenido Premium</h1>
+    <p class="lead">Accede a materiales exclusivos en diferentes categorías.</p>
+
+    <!-- 🔹 NUEVO: Estado del plan actual -->
+    <div class="section" style="text-align:center; margin-bottom:20px; background:#012b52; border:2px solid #FFD700; border-radius:15px;">
+      <h2>📌 Tu plan actual</h2>
+      <p style="font-size:18px; font-weight:bold; color:#FFD700;">Premium Básico</p>
+      <p style="margin-top:6px;">Disfrutas de cursos y documentales exclusivos.</p>
+    </div>
+
+    <!-- 🔹 NUEVO: Planes disponibles -->
+    <div class="section" style="background:#012b52; border:2px solid #FFD700; border-radius:15px; margin-bottom:20px;">
+      <h2 style="text-align:center;">💳 Planes disponibles</h2>
+      <div style="display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:12px;">
+        
+        <div class="sidebar-card" style="flex:1; min-width:180px; text-align:center;">
+          <h3>Plan Básico</h3>
+          <p>S/ 19.90 / mes</p>
+          <button class="premium-btn">Elegir</button>
+        </div>
+        
+        <div class="sidebar-card" style="flex:1; min-width:180px; text-align:center;">
+          <h3>Plan Estándar</h3>
+          <p>S/ 39.90 / mes</p>
+          <button class="premium-btn">Elegir</button>
+        </div>
+        
+        <div class="sidebar-card" style="flex:1; min-width:180px; text-align:center;">
+          <h3>Plan Premium</h3>
+          <p>S/ 59.90 / mes</p>
+          <button class="premium-btn">Elegir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout dividido -->
+    <div class="premium-layout">
+      <!-- Lado izquierdo: contenido dinámico -->
+      <div class="premium-main">
+        <!-- Botones de categorías -->
+        <div class="premium-buttons">
+          <button class="premium-btn" onclick="openPremium('cursos')">📘 Cursos y Talleres</button>
+          <button class="premium-btn" onclick="openPremium('informes')">📊 Informes y Análisis</button>
+          <button class="premium-btn" onclick="openPremium('noticias')">📰 Noticias Globales</button>
+          <button class="premium-btn" onclick="openPremium('documentales')">🎬 Documentales</button>
+        </div>
+
+        <!-- Contenido dinámico -->
+        <div id="premiumContent" class="premium-content">
+          <p>Selecciona una categoría para ver el contenido exclusivo ✨</p>
+        </div>
+      </div>
+
+      <!-- Lado derecho: barra lateral -->
+      <aside class="premium-sidebar">
+        <h3>✨ Novedades</h3>
+        <div class="sidebar-card">
+          <img src="https://picsum.photos/200/120?random=20" alt="Foro">
+          <p>🌍 Foros exclusivos con expertos ambientales.</p>
+        </div>
+        <div class="sidebar-card">
+          <img src="https://picsum.photos/200/120?random=21" alt="Premio">
+          <p>🏆 Gana insignias por tus logros sostenibles.</p>
+        </div>
+        <div class="sidebar-card">
+          <img src="https://picsum.photos/200/120?random=22" alt="Evento">
+          <p>📅 Acceso anticipado a seminarios internacionales.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+
+
+  </main>
+
+  <!-- Bottom Tabs -->
+  <nav class="bottom">
+    <div class="tabs">
+      <div class="tab active" data-screen="learn">📚<div class="mini">Aprender</div></div>
+      <div class="tab" data-screen="ent">🎮<div class="mini">Entretenimiento</div></div>
+      <div class="tab" data-screen="habit">🍃<div class="mini">Mi Hábito</div></div>
+      <div class="tab" data-screen="premium">⭐<div class="mini">Premium</div></div>
+
+    </div>
+  </nav>
+
+  <!-- Profile Modal -->
+  <dialog id="profileModal">
+    <div class="head">
+      <strong>Perfil del creador</strong>
+      <button class="btn" id="closeProfile">Cerrar</button>
+    </div>
+    <div class="body">
+      <div class="row" style="gap:16px; align-items:center;">
+        <div style="width:56px; height:56px; border-radius:50%; background:#e2f8ea; display:grid; place-items:center; font-size:28px;">🧑‍💻</div>
+        <div>
+          <div style="font-weight:900"> Kevin Yosimar — Creador de ECOEDUCA</div>
+          <div class="mini">Estudiante del Colegio Leon XII CIRCA </div>
+          <div class="mini">Email: <a href="#" onclick="event.preventDefault()">Kevin@example.com</a></div>
+        </div>
+      </div>
+      <p style="margin-top:10px">Objetivo: promover hábitos sostenibles con tecnología accesible y educativa.</p>
+    </div>
+  </dialog>
+
+  <script>
+    /******************* UTIL *******************/
+    const $ = (sel, el=document) => el.querySelector(sel);
+    const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+    const screens = {
+      learn: $('#screen-learn'),
+      detail: $('#screen-detail'),
+      ent: $('#screen-ent'),
+      habit: $('#screen-habit'),
+      premium: $('#screen-premium'),
+    };
+    const show = (name) => { Object.values(screens).forEach(s=>s.classList.remove('active')); screens[name].classList.add('active'); $$('.tab').forEach(t=>t.classList.toggle('active', t.dataset.screen===name)); scrollTo({top:0, behavior:'smooth'}); };
+
+    /******************* NAV & PROFILE *******************/
+    $$('.tab').forEach(t=> t.addEventListener('click', ()=> show(t.dataset.screen)) );
+    const profileModal = $('#profileModal');
+    $('#btnProfile').addEventListener('click', ()=> profileModal.showModal());
+    $('#closeProfile').addEventListener('click', ()=> profileModal.close());
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && profileModal.open) profileModal.close(); });
+
+    /******************* LEARN: DATA *******************/
+    const topicsAll = [
+      { id:'reciclaje', level:'Básico', title:'Reciclaje en casa', excerpt:'Aprende cómo separar correctamente los residuos y dar una segunda vida a los materiales.', img:'https://images.unsplash.com/photo-1505483531331-4076c711d032?q=80&w=1600&auto=format&fit=crop', content:`<p>El reciclaje en casa comienza por separar residuos: orgánicos, papel/cartón, plástico, vidrio y metales. Enjuaga envases, aplasta botellas para ahorrar espacio y evita mezclar materiales contaminados.</p><ul><li>Usa contenedores etiquetados.</li><li>Limpia envases grasosos.</li><li>Consulta los puntos de reciclaje de tu distrito.</li></ul>` },
+      { id:'huella', level:'Intermedio', title:'Reducción de huella de carbono', excerpt:'Descubre cómo calcular y reducir tu impacto ambiental en la vida diaria.', img:'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1600&auto=format&fit=crop', content:`<p>La huella de carbono mide las emisiones de GEI. Para reducirla:</p><ul><li>Transporte sostenible (caminar, bici, bus).</li><li>Dieta con menos carne roja.</li><li>Eficiencia energética en el hogar.</li></ul>` },
+      { id:'alimentacion', level:'Básico', title:'Alimentación Sostenible', excerpt:'Consejos prácticos para una dieta más ecológica y respetuosa con el medio ambiente.', img:'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?q=80&w=1600&auto=format&fit=crop', content:`<p>Elige productos locales y de temporada, reduce el desperdicio de comida y prioriza alimentos con menor huella ambiental.</p>` },
+      // Más temas para "Ver más"
+      { id:'agua', level:'Básico', title:'Conservación del agua', excerpt:'Pequeños cambios para ahorrar agua todos los días.', img:'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?q=80&w=1600&auto=format&fit=crop', content:`<p>Repara fugas, duchas cortas y reutiliza agua de lavado de frutas para plantas.</p>` },
+      { id:'energia', level:'Intermedio', title:'Eficiencia energética en casa', excerpt:'Cómo reducir consumo y facturas con medidas simples.', img:'https://images.unsplash.com/photo-1509395176047-4a66953fd231?q=80&w=1600&auto=format&fit=crop', content:`<p>Bombillas LED, regletas con interruptor y electrodomésticos con etiqueta A+++.</p>` },
+      { id:'biodiversidad', level:'Intermedio', title:'Protege la biodiversidad', excerpt:'Acciones cotidianas para cuidar especies y ecosistemas.', img:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1600&auto=format&fit=crop', content:`<p>Planta nativas, evita pesticidas y apoya áreas naturales protegidas.</p>` },
+    ];
+
+    let topicsShown = 0;
+    const perPage = 3;
+    const grid = $('#cardsGrid');
+
+    function renderCards(reset=false){
+      if(reset){ grid.innerHTML=''; topicsShown = 0; }
+      const filtered = filterTopics($('#searchInput').value);
+      const toShow = filtered.slice(0, topicsShown + perPage);
+      topicsShown = toShow.length;
+      grid.innerHTML = toShow.map(t=> cardHTML(t)).join('');
+      $('#btnMore').style.display = filtered.length>topicsShown ? 'inline-block' : 'none';
+      // Bind read more
+      $$('.read-more', grid).forEach(btn=> btn.addEventListener('click', ()=> openDetail(btn.dataset.id)));
+    }
+
+    function cardHTML(t){
+      return `<article class="card span-4">
+        <div class="img" style="background-image:url('${t.img}')"></div>
+        <div class="inner">
+          <h2>${t.title}</h2>
+          <p class="lead">${t.excerpt}</p>
+          <div class="row" style="justify-content:space-between; align-items:center;">
+            <span class="badge">${t.level}</span>
+            <a class="cta read-more" data-id="${t.id}">Leer más →</a>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function filterTopics(q){
+      q = (q||'').toLowerCase();
+      const arr = topicsAll.filter(t=> t.title.toLowerCase().includes(q) || t.excerpt.toLowerCase().includes(q) );
+      return arr;
+    }
+
+    $('#btnMore').addEventListener('click', ()=> { topicsShown += perPage; renderCards(); });
+    $('#searchInput').addEventListener('input', ()=> renderCards(true));
+
+    function openDetail(id){
+      const t = topicsAll.find(x=>x.id===id);
+      if(!t) return;
+      $('#detailContainer').innerHTML = `
+        <div class="row" style="gap:16px; align-items:center;">
+          <div class="img" style="width:180px; height:120px; border-radius:12px; background-image:url('${t.img}')"></div>
+          <div>
+            <h1 style="margin:0">${t.title}</h1>
+            <span class="badge">${t.level}</span>
+          </div>
+        </div>
+        <div style="height:10px"></div>
+        ${t.content}
+      `;
+      show('detail');
+    }
+
+    $('#backToLearn').addEventListener('click', ()=> show('learn'));
+
+    renderCards();
+
+    /******************* QUIZ *******************/
+    const quiz = [
+      { q:'¿Cuáles de estas acciones reducen más la huella de carbono?', opts:['Usar bolsas reutilizables','Reducir el consumo de carne','Apagar las luces al salir','Utilizar transporte público'], ans:1 },
+      { q:'¿Cuál es la regla básica para reciclar correctamente?', opts:['Mezclar todo en una bolsa','Lavar y separar por material','Quemar residuos orgánicos','Usar solo contenedor de plástico'], ans:1 },
+      { q:'¿Qué electrodoméstico consume más energía en casa típicamente?', opts:['Microondas','Refrigeradora','Licuadora','Televisor'], ans:1 },
+      { q:'¿Cuál es una medida efectiva para ahorrar agua?', opts:['Duchas cortas','Lavar el auto con manguera','Descongelar con agua caliente','Regar al mediodía'], ans:0 },
+      { q:'¿Qué ayuda a proteger la biodiversidad?', opts:['Plantar especies invasoras','Usar pesticidas sin control','Mantener áreas verdes nativas','Cazar controlada sin estudios'], ans:2 },
+    ];
+
+    let qi = 0; // index
+    const answers = new Array(quiz.length).fill(null);
+
+    function renderQuiz(){
+      $('#quizProgress').textContent = `Pregunta ${qi+1}/${quiz.length}`;
+      $('#quizQuestion').textContent = quiz[qi].q;
+      const cont = $('#quizOptions');
+      cont.innerHTML = '';
+      quiz[qi].opts.forEach((opt, idx)=>{
+        const div = document.createElement('div');
+        div.className = 'opt' + (answers[qi]===idx ? ' selected' : '');
+        div.innerHTML = `<strong>${String.fromCharCode(65+idx)}</strong> ${opt}`;
+        div.addEventListener('click', ()=>{ answers[qi]=idx; renderQuiz(); });
+        cont.appendChild(div);
+      });
+      $('#btnPrev').disabled = qi===0;
+      $('#btnNext').textContent = qi===quiz.length-1 ? 'Finalizar' : 'Siguiente ⟶';
+    }
+
+    function finishQuiz(){
+      let score = 0; answers.forEach((a,i)=>{ if(a===quiz[i].ans) score++; });
+      $('#quizTitle').textContent = 'Resultado';
+      $('#quizQuestion').innerHTML = `Obtuviste <strong>${score}</strong> de <strong>${quiz.length}</strong> preguntas correctas.`;
+      $('#quizOptions').innerHTML = '<div class="mini">Puedes cambiar de sección con las pestañas inferiores o reiniciar el cuestionario.</div>';
+      $('#quizProgress').textContent = 'Completado';
+      $('#btnPrev').textContent = 'Reiniciar';
+      $('#btnNext').textContent = 'Volver a Aprender';
+      $('#btnPrev').disabled = false;
+    }
+
+    $('#btnPrev').addEventListener('click', ()=>{
+      if($('#quizTitle').textContent==='Resultado'){ // reiniciar
+        qi = 0; answers.fill(null); $('#quizTitle').textContent = 'Cuestionario ecológico'; renderQuiz(); return; }
+      if(qi>0){ qi--; renderQuiz(); }
+    });
+
+    $('#btnNext').addEventListener('click', ()=>{
+      if($('#quizTitle').textContent==='Resultado'){ show('learn'); return; }
+      if(qi<quiz.length-1){ qi++; renderQuiz(); }
+      else { finishQuiz(); }
+    });
+
+    renderQuiz();
+
+    /******************* HABIT *******************/
+    const habitsData = [
+      { text:'Usar transporte público o bicicleta', pts:5 },
+      { text:'Reducir el consumo de agua en la ducha', pts:3 },
+      { text:'Evitar plásticos de un solo uso', pts:4 },
+      { text:'Separar residuos para reciclaje', pts:3 },
+      { text:'Apagar luces y dispositivos sin usar', pts:2 },
+    ];
+
+    const habitList = $('#habitList');
+    const KEY = 'ecoHabits-v1';
+
+    function todayKey(){ const d = new Date(); return d.toISOString().slice(0,10); }
+    function getState(){ return JSON.parse(localStorage.getItem(KEY) || '{}'); }
+    function setState(s){ localStorage.setItem(KEY, JSON.stringify(s)); }
+
+    function renderHabitDate(){
+      const d = new Date();
+      const day = d.toLocaleDateString('es-PE', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      $('#habitDate').textContent = day.charAt(0).toUpperCase() + day.slice(1);
+    }
+
+    function renderHabits(){
+      const state = getState(); const day = todayKey(); const checked = state[day] || {};
+      habitList.innerHTML = '';
+      habitsData.forEach((h, i)=>{
+        const id = 'h'+i;
+        const isDone = !!checked[id];
+        const el = document.createElement('div'); el.className = 'task' + (isDone?' done':'');
+        el.innerHTML = `<label style="display:flex; gap:10px; align-items:center; flex:1;">
+          <input type="checkbox" ${isDone?'checked':''} />
+          <div><div>${h.text}</div><div class="mini">+${h.pts} puntos</div></div>
+        </label>
+        <span class="mini">🍃</span>`;
+        const cb = $('input', el);
+        cb.addEventListener('change', ()=>{
+          const s = getState(); s[day] = s[day]||{}; s[day][id] = cb.checked; setState(s); renderHabits(); updateProgress();
+        });
+        habitList.appendChild(el);
+      });
+    }
+
+    function calcPoints(){
+      const day = todayKey(); const st = getState()[day] || {}; let pts=0, max=0;
+      habitsData.forEach((h,i)=>{ max += h.pts; if(st['h'+i]) pts += h.pts; });
+      return { pts, max };
+    }
+
+    function updateProgress(){
+      const { pts, max } = calcPoints();
+      const pct = max? Math.round(pts/max*100) : 0;
+      $('#donutPct').textContent = pct + '%';
+      // donut arc
+      const radius = 50; const circ = 2*Math.PI*radius; const dash = circ * pct/100;
+      $('#donutFill').setAttribute('stroke-dasharray', `${dash} ${circ}`);
+      $('#barWeek').style.width = pct + '%';
+      $('#txtWeek').textContent = `${pts}/${max} puntos`;
+    }
+
+    $('#btnAddHabit').addEventListener('click', ()=>{
+      const name = prompt('Nuevo hábito (texto)'); if(!name) return;
+      const pts  = Number(prompt('Puntos (número)')||'1');
+      habitsData.push({ text:name, pts: isNaN(pts)?1:pts });
+      renderHabits(); updateProgress();
+    });
+
+    $('#btnSaveHabit').addEventListener('click', ()=>{
+      alert('¡Progreso guardado!');
+    });
+
+    renderHabitDate(); renderHabits(); updateProgress();
+
+    /******************* MISC *******************/
+    // Botón demo noticias
+    $('#btnEnvNews').addEventListener('click', ()=> alert('Abrir noticias ambientales (demo)'));
+
+/******************* PREMIUM *******************/
+function openPremium(cat){
+  const box = document.getElementById('premiumContent');
+  let html = '';
+
+  if(cat==='cursos'){
+    html = `
+      <div class="section">
+        <h2>📘 Cursos y Talleres</h2>
+        <p>Accede a programas prácticos de reciclaje, compostaje y eficiencia energética.</p>
+        <img src="https://images.unsplash.com/photo-1505483531331-4076c711d032?q=80&w=1200" alt="Cursos de reciclaje">
+        <ul>
+          <li>Curso: Reciclaje creativo en casa (5 módulos)</li>
+          <li>Taller: Compostaje práctico para principiantes</li>
+          <li>Webinar: Energía solar doméstica</li>
+        </ul>
+      </div>`;
+  }
+
+  if(cat==='informes'){
+    html = `
+      <div class="section">
+        <h2>📊 Informes y Análisis</h2>
+        <p>Reportes exclusivos sobre cambio climático, estadísticas ambientales y estudios de impacto.</p>
+        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1200" alt="Informes ambientales">
+        <ul>
+          <li>Informe anual de huella de carbono 2024</li>
+          <li>Estudio: Biodiversidad en riesgo</li>
+          <li>Guía práctica: Economía circular</li>
+        </ul>
+      </div>`;
+  }
+
+  if(cat==='noticias'){
+    html = `
+      <div class="section">
+        <h2>📰 Noticias Globales</h2>
+        <p>Mantente al día con tendencias y noticias ambientales de todo el mundo.</p>
+        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200" alt="Noticias ecológicas">
+        <ul>
+          <li>🌍 ONU presenta nuevas metas climáticas</li>
+          <li>♻️ Países líderes en reciclaje</li>
+          <li>🚲 Ciudades con más movilidad sostenible</li>
+        </ul>
+      </div>`;
+  }
+
+  if(cat==='documentales'){
+    html = `
+      <div class="section">
+        <h2>🎬 Documentales</h2>
+        <p>Explora documentales seleccionados sobre sostenibilidad y naturaleza.</p>
+        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200" alt="Documentales de naturaleza">
+        <ul>
+          <li>"Nuestro Planeta" (Netflix)</li>
+          <li>"Before the Flood" (National Geographic)</li>
+          <li>"A Plastic Ocean"</li>
+        </ul>
+      </div>`;
+  }
+
+box.style.opacity = 0;
+setTimeout(()=> {
+  box.innerHTML = html;
+  box.style.opacity = 1;
+}, 200);
+
+  box.innerHTML = html;
+}
+
+/******************* PREMIUM: PLAN SELECCIÓN *******************/
+let planActual = 'Ninguno'; // Estado inicial
+
+// Actualiza la sección "Tu plan actual"
+function updateCurrentPlan() {
+  const planContainer = document.querySelector('#screen-premium .section h2 + p');
+  if(planContainer) planContainer.textContent = planActual === 'Ninguno' ? 'No tienes plan activo' : planActual;
+}
+
+// Botones "Elegir" de los planes
+$$('.premium-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    const parent = e.target.closest('.sidebar-card');
+    if(!parent) return;
+    const planName = parent.querySelector('h3')?.textContent || 'Plan';
+    const price = parent.querySelector('p')?.textContent || '';
+    if(confirm(`¿Deseas activar el plan "${planName}" (${price})?`)) {
+      planActual = planName;
+      updateCurrentPlan();
+      alert(`¡Plan "${planName}" activado!`);
+    }
+  });
+});
+
+updateCurrentPlan();
+
+
+  </script>
+</body>
+</html>
